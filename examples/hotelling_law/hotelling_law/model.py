@@ -107,21 +107,25 @@ class HotellingModel(Model):
 
         # Define model-level reporters
         model_reporters = {"Price Variance": self.compute_price_variance}
+        # Use the same store IDs as the charts in app.py.
+        store_ids = [
+            store.unique_id for store in self.agents_by_type.get(StoreAgent, ())
+        ]
 
         # Dynamically generate store-specific price collectors
         store_price_collectors = {
-            f"Store_{i}_Price": self.get_store_price_lambda(i) for i in range(n_stores)
+            f"Store_{i}_Price": self.get_store_price_lambda(i) for i in store_ids
         }
 
         # Dynamically generate store-specific market_share collectors
         store_market_share_collectors = {
             f"Store_{i}_Market Share": self.get_market_share_lambda(i)
-            for i in range(n_stores)
+            for i in store_ids
         }
 
         # Dynamically generate store-specific revenue collectors
         store_revenue_collectors = {
-            f"Store_{i}_Revenue": self.get_revenue_lambda(i) for i in range(n_stores)
+            f"Store_{i}_Revenue": self.get_revenue_lambda(i) for i in store_ids
         }
 
         # Combine the dictionaries and pass them to DataCollector
